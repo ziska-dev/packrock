@@ -1,0 +1,86 @@
+CREATE TABLE Packlist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE Category (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  packlist_id INTEGER NOT NULL REFERENCES Packlist(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE Item (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  category_id INTEGER NOT NULL REFERENCES Category(id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  badge TEXT,
+  note TEXT,
+  is_checked INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+-- ──────────────────────────────────────────── Queries ────────────────────────────────────────────
+getPacklists:
+SELECT * FROM Packlist ORDER BY updated_at DESC;
+
+getPacklistById:
+SELECT * FROM Packlist WHERE id = :id;
+
+insertPacklist:
+INSERT INTO Packlist (name, created_at, updated_at)
+VALUES (:name, strftime('%s', 'now'), strftime('%s', 'now'));
+
+updatePacklist:
+UPDATE Packlist
+SET name = :name,
+    updated_at = strftime('%s', 'now')
+WHERE id = :id;
+
+deletePacklist:
+DELETE FROM Packlist WHERE id = :id;
+
+getCategoryById:
+SELECT * FROM Category WHERE id = :id;
+
+getCategoriesForPacklist:
+SELECT * FROM Category WHERE packlist_id = :id;
+
+insertCategory:
+INSERT INTO Category (packlist_id, name, created_at, sort_order)
+VALUES (:packlistId, :name, strftime('%s', 'now'), :sortOrder);
+
+updateCategory:
+UPDATE Category SET name = :name WHERE id = :id;
+
+deleteCategory:
+DELETE FROM Category WHERE id = :id;
+
+getItemsForCategory:
+SELECT * FROM Item WHERE category_id = :categoryId ORDER BY sort_order ASC;
+
+insertItem:
+INSERT INTO Item (category_id, text, badge, created_at, sort_order)
+VALUES (:categoryId, :text, :badge, strftime('%s', 'now'), :sortOrder);
+
+updateItem:
+UPDATE Item SET text = :text, badge = :badge WHERE id = :id;
+
+updateItemNote:
+UPDATE Item SET note = :note WHERE id = :id;
+
+updateItemChecked:
+UPDATE Item SET is_checked = :isChecked WHERE id = :id;
+
+deleteItem:
+DELETE FROM Item WHERE id = :id;
+
+updateCategorySortOrder:
+UPDATE Category SET sort_order = :sortOrder WHERE id = :id;
+
+updateItemSortOrder:
+UPDATE Item SET sort_order = :sortOrder WHERE id = :id;

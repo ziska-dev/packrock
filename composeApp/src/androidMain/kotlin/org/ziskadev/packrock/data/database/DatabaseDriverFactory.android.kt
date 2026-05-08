@@ -1,4 +1,4 @@
-package org.ziskadev.packrock.data
+package org.ziskadev.packrock.data.database
 
 import android.app.Application
 import app.cash.sqldelight.db.SqlDriver
